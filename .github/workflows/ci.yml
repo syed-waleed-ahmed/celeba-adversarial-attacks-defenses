@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      # requirements.txt leaves PyTorch out (see the README), so CI installs the
+      # CPU build here, plus the other packages the code imports. CelebA is not
+      # downloaded and no pretrained weights are fetched.
+      - name: Install CPU-only PyTorch and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy matplotlib pytest
+
+      - name: Byte-compile everything
+        run: python -m compileall -q .
+
+      - name: Import every module, then smoke-test the model and attacks
+        run: python -m pytest -v tests
