@@ -188,3 +188,7 @@ Group 16
 * Syed Waleed Ahmed
 * Alan Nessipbayev
 * Matthijs van der Bent
+
+## License
+
+Released under the [MIT License](LICENSE). Copyright is held jointly by the four authors above.
