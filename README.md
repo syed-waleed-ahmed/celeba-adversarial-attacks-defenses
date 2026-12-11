@@ -1,5 +1,10 @@
 # Adversarial Attacks and Defenses on the CelebA Dataset
 
+[![CI](https://github.com/syed-waleed-ahmed/celeba-adversarial-attacks-defenses/actions/workflows/ci.yml/badge.svg)](https://github.com/syed-waleed-ahmed/celeba-adversarial-attacks-defenses/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/syed-waleed-ahmed/celeba-adversarial-attacks-defenses?sort=semver)](https://github.com/syed-waleed-ahmed/celeba-adversarial-attacks-defenses/releases/latest)
+[![Python](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 This repository contains the code and experiments for the **Deep Learning final project** on adversarial attacks and defenses. We study the vulnerability of a convolutional neural network to adversarial examples and evaluate adversarial training as a defense strategy.
 
 The project focuses on **binary facial attribute classification (Smiling)** using the **CelebA dataset** and a **ResNet-18** model.
