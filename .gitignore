@@ -75,3 +75,6 @@ data/celeba/**
 
 # Keep directory structure visible
 !data/celeba/.gitkeep
+
+# graphify knowledge graph (generated locally)
+graphify-out/
