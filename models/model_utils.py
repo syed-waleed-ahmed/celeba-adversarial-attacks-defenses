@@ -32,6 +32,7 @@ def save_checkpoint(path: str, model: torch.nn.Module, optimizer: torch.optim.Op
     torch.save(ckpt, path)
 
 def load_checkpoint(path: str, model: torch.nn.Module, device: torch.device) -> Dict[str, Any]:
-    ckpt = torch.load(path, map_location=device)
+    # weights_only: a checkpoint is tensors and plain values; never unpickle arbitrary objects.
+    ckpt = torch.load(path, map_location=device, weights_only=True)
     model.load_state_dict(ckpt["model_state"])
     return ckpt
