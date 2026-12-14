@@ -78,3 +78,15 @@ data/celeba/**
 
 # graphify knowledge graph (generated locally)
 graphify-out/
+
+# Secrets, keys and machine-local settings: never commit them (.env.example documents the variables)
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+!.env.example
+
+# Python environments and caches
+.mypy_cache/
+.ruff_cache/
+coverage.xml
