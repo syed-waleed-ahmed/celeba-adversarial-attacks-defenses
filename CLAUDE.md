@@ -11,7 +11,7 @@ from the repository root. There is no package, API or UI.
 ## Environment
 
 ```bash
-uv venv --seed --python 3.11 .venv
+uv venv --seed --python 3.12 .venv
 uv pip install --python .venv/Scripts/python.exe -r requirements.txt torch torchvision --torch-backend auto
 ```
 
