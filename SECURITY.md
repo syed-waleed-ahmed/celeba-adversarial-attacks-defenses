@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-This is a finished course project without releases: only the latest commit on `main` is supported.
+This is a finished course project. Only the latest commit on `main` is supported; earlier tagged releases get no fixes.
 
 ## Reporting a vulnerability
 
