@@ -27,10 +27,10 @@ repository's MIT License covers the code only.
 
 ## Development setup
 
-CI uses Python 3.12. Create and activate a virtual environment as the README's
-[Setup Instructions](README.md#setup-instructions) describe. `requirements.txt` leaves
-PyTorch out, so install `torch` and `torchvision` for your platform and CUDA version from
-[pytorch.org](https://pytorch.org/get-started/locally/) first, then the rest:
+Use Python 3.12, as CI does, or newer. Create and activate a virtual environment as the
+README's [Setup Instructions](README.md#setup-instructions) describe. `requirements.txt`
+leaves PyTorch out, so install `torch` and `torchvision` for your platform and CUDA version
+from [pytorch.org](https://pytorch.org/get-started/locally/) first, then the rest:
 
 ```bash
 pip install -r requirements.txt
