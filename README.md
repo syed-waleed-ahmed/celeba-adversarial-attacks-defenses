@@ -196,4 +196,4 @@ Group 16
 
 ## License
 
-Released under the [MIT License](LICENSE). Copyright is held jointly by the four authors above.
+Released under the [MIT License](LICENSE). Copyright is held jointly by the four authors above. Contributions are accepted under the same licence; see [CONTRIBUTING.md](CONTRIBUTING.md).
