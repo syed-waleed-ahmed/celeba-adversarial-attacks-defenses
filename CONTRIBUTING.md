@@ -2,9 +2,10 @@
 
 This repository is the Deep Learning final project of Group 16: a ResNet-18 classifier for
 the CelebA Smiling attribute, attacked with FGSM and PGD and defended with FGSM adversarial
-training. The project is finished and maintained on a best-effort basis. The code, its
-dependencies and the results in `results/metrics/` stay as they were submitted, so the most
-useful contributions help others reproduce the work.
+training. The project is finished and maintained on a best-effort basis. The code and the
+results in `results/metrics/` stay as they were submitted, and Dependabot keeps the lower
+bounds in `requirements.txt` current, so the most useful contributions help others
+reproduce the work.
 
 By participating, you agree to abide by our [Code of Conduct](CODE_OF_CONDUCT.md).
 
