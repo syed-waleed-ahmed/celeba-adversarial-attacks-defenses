@@ -56,6 +56,8 @@ The project focuses on **binary facial attribute classification (Smiling)** usin
 
 ### 1. Create and activate a virtual environment
 
+Use Python 3.12 or newer: the package versions in `requirements.txt` need it.
+
 **Windows (PowerShell):**
 
 ```powershell
