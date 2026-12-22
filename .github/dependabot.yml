@@ -1,9 +1,23 @@
-# A finished course project: Dependabot leaves its own dependencies alone, so
-# the code stays as it was submitted. Only the GitHub Actions that CI uses are
-# updated, monthly in one PR. Security updates are separate (repository
-# settings): Dependabot opens one whenever an advisory has a fixed version.
+# A finished course project, kept on current releases. Python packages and the
+# GitHub Actions that CI uses are each updated monthly in one grouped PR. The
+# code and the results in results/metrics/ stay as they were submitted. Security
+# updates are separate (repository settings): Dependabot opens one whenever an
+# advisory has a fixed version.
 version: 2
 updates:
+  # requirements.txt gives lower bounds (>=), so a fresh install already gets
+  # the newest releases. "increase" raises each bound to the new release. CI
+  # installs only PyTorch's CPU build and the packages the tests import, so
+  # read a bump of the other packages against its changelog.
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: monthly
+    versioning-strategy: increase
+    groups:
+      python:
+        patterns: ["*"]
+
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
