@@ -1,9 +1,9 @@
 from __future__ import annotations
 import os
-from config import DataConfig, AttackConfig, Paths
+from config import DataConfig, TrainConfig, AttackConfig, Paths
 from data.data_loader import CelebAConfig, make_loaders
 from models.resnet_classifier import ResNetAttributeClassifier
-from models.model_utils import get_device, load_checkpoint, ensure_dir
+from models.model_utils import set_seed, get_device, load_checkpoint, ensure_dir
 from evaluation.evaluate_model import eval_clean, eval_under_attack, save_metrics_json
 from evaluation.visualization import plot_acc_vs_eps
 from evaluation.save_examples import save_adversarial_examples
@@ -16,6 +16,8 @@ def main():
 
     data_cfg = DataConfig()
     atk_cfg = AttackConfig()
+    # PGD starts from a random point.
+    set_seed(TrainConfig().seed)
 
     loaders_cfg = CelebAConfig(
         root=data_cfg.root,

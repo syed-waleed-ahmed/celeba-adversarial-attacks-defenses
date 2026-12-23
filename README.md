@@ -175,7 +175,7 @@ Qualitative examples show that adversarial perturbations are visually impercepti
 
 ## Reproducibility
 
-The two training scripts set a fixed random seed (defined in `config.py`). `run_attack` does not set one, although PGD starts from a random point, and PyTorch's deterministic mode is off, so a rerun can give slightly different numbers.
+The two training scripts and `run_attack`, whose PGD starts from a random point, set a fixed random seed (defined in `config.py`). PyTorch's deterministic mode is off, so a rerun can still give slightly different numbers. The baseline results above were measured before `run_attack` set the seed.
 CelebA is downloaded automatically using `torchvision.datasets.CelebA`.
 
 ---
