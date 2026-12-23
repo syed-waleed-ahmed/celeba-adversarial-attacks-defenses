@@ -16,10 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from config import AttackConfig, DataConfig  # noqa: E402
+from config import AttackConfig, DataConfig, Paths  # noqa: E402
 from attacks.attack_utils import to_device_stats  # noqa: E402
 from attacks.fgsm import fgsm_attack  # noqa: E402
 from attacks.pgd import pgd_attack  # noqa: E402
+from experiments import run_attack  # noqa: E402
 from models.resnet_classifier import ResNetAttributeClassifier  # noqa: E402
 
 IMAGE_SIZE = DataConfig().image_size
@@ -129,3 +130,30 @@ def test_zero_eps_returns_input(model, batch):
     assert fgsm_attack(model, x_norm, y, eps_pixel=0.0) is x_norm
     assert pgd_attack(model, x_norm, y, eps_pixel=0.0, alpha_pixel=ATTACK_CFG.pgd_alpha,
                       steps=ATTACK_CFG.pgd_steps) is x_norm
+
+
+def test_run_attack_starts_pgd_from_the_same_point_every_time(monkeypatch, tmp_path, model, batch):
+    """PGD starts from a random point, so its results repeat only if run_attack sets a seed."""
+    _, x_norm, y = batch
+    attacked = []
+
+    def eval_under_attack(model, loader, eps_list, attack, **_):
+        if attack == "pgd":
+            attacked.append(pgd_attack(model, x_norm, y, eps_pixel=8 / 255,
+                                       alpha_pixel=ATTACK_CFG.pgd_alpha, steps=1))
+        return {}
+
+    folders = [str(tmp_path / name) for name in ("checkpoints", "metrics", "figures", "examples")]
+    monkeypatch.setattr(run_attack, "Paths", lambda: Paths(*folders))
+    monkeypatch.setattr(run_attack, "get_device", lambda: CPU)
+    monkeypatch.setattr(run_attack, "make_loaders", lambda cfg: (None, None, None))
+    monkeypatch.setattr(run_attack, "ResNetAttributeClassifier", lambda pretrained: model)
+    monkeypatch.setattr(run_attack, "eval_clean", lambda model, loader: 1.0)
+    monkeypatch.setattr(run_attack, "eval_under_attack", eval_under_attack)
+    for name in ("load_checkpoint", "plot_acc_vs_eps", "save_adversarial_examples"):
+        monkeypatch.setattr(run_attack, name, lambda *args, **kwargs: None)
+
+    for state_before in (1, 2):
+        torch.manual_seed(state_before)
+        run_attack.main()
+    assert torch.equal(*attacked)
