@@ -5,7 +5,7 @@ from data.data_loader import make_loaders
 from evaluation.evaluate_model import evaluate_accuracy
 from models.model_utils import get_device, load_checkpoint, set_seed
 from models.resnet_classifier import ResNetAttributeClassifier
-from training.train_baseline import train_baseline
+from training.training_loop import train
 
 
 def main() -> None:
@@ -19,16 +19,7 @@ def main() -> None:
     model = ResNetAttributeClassifier(pretrained=True).to(device)
 
     checkpoint_path = paths.checkpoint("baseline", data_cfg.attribute)
-    train_baseline(
-        model=model,
-        train_loader=train_loader,
-        val_loader=val_loader,
-        epochs=train_cfg.epochs,
-        lr=train_cfg.lr,
-        weight_decay=train_cfg.weight_decay,
-        amp=train_cfg.amp,
-        save_path=checkpoint_path,
-    )
+    train(model, train_loader, val_loader, train_cfg, checkpoint_path, name="Baseline")
 
     load_checkpoint(checkpoint_path, model, device)
     test_acc = evaluate_accuracy(model, test_loader)

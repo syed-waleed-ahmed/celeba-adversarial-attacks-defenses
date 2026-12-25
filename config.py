@@ -36,6 +36,13 @@ class AttackConfig:
 
 
 @dataclass
+class DefenseConfig:
+    method: AttackMethod = "fgsm"
+    eps: float = 8 / 255
+    clean_share: float = 0.5  # of each batch
+
+
+@dataclass
 class Paths:
     """Folders of the results, and the names of the files in them."""
 

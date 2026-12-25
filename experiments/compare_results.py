@@ -1,6 +1,6 @@
 """Plots the baseline against the defended model, from the metrics files of both."""
 
-from config import DataConfig, Paths
+from config import DataConfig, DefenseConfig, Paths
 from evaluation.metrics import load_metrics
 from evaluation.visualization import plot_acc_vs_eps
 
@@ -10,7 +10,7 @@ def main() -> None:
     attribute = DataConfig().attribute
 
     baseline = load_metrics(paths.metrics("baseline_attack", attribute))
-    defended = load_metrics(paths.metrics("defended_fgsm", attribute))
+    defended = load_metrics(paths.metrics(f"defended_{DefenseConfig().method}", attribute))
 
     plot_path = paths.figure("compare_baseline_vs_defense", attribute)
     plot_acc_vs_eps(
