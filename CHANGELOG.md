@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+The published results are unchanged: no experiment was rerun.
+
+### Fixed
+
+- **The example images use the PGD settings of `config.py`.** `run_attack` passed them to the evaluation only, so the images always came from 10 steps of 2/255. With the default settings nothing changes.
+
+### Changed
+
+- **`requirements.txt` lists only what the code uses:** gdown, matplotlib and numpy. pandas, scikit-learn, tqdm, rich, Pillow, PyYAML, tensorboard and wandb are gone. The tools for the checks are in the new `requirements-dev.txt`, with ruff in place of black, isort and flake8.
+- The method, the epsilon and the clean share of the adversarial training are settings in `config.py` (`DefenseConfig`).
+- The plots show the epsilons in units of 1/255 and the accuracy in percent. `run_defense` also prints the training accuracy of each epoch.
+- The README shows the results as a table and a plot, and explains why the high accuracy under FGSM is misleading.
+
 ## [1.0.3] - 2026-12-23
 
 A reproducibility fix. The published results are unchanged: no experiment was rerun.

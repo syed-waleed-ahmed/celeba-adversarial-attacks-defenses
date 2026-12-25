@@ -1,23 +1,27 @@
-from __future__ import annotations
+"""What the attacks share: the input gradient, and pixel-space limits in normalized space."""
+
 import torch
+import torch.nn.functional as F
 
-IMAGENET_MEAN = torch.tensor([0.485, 0.456, 0.406]).view(1,3,1,1)
-IMAGENET_STD  = torch.tensor([0.229, 0.224, 0.225]).view(1,3,1,1)
+from data.normalization import channel_stats
 
-def to_device_stats(device: torch.device):
-    return IMAGENET_MEAN.to(device), IMAGENET_STD.to(device)
 
-def clamp_normalized(x_norm: torch.Tensor, device: torch.device) -> torch.Tensor:
-    """
-    x_norm = (x - mean)/std where x in [0,1].
-    Clamp x to [0,1] by clamping x_norm to [(0-mean)/std, (1-mean)/std].
-    """
-    mean, std = to_device_stats(device)
-    lo = (0.0 - mean) / std
-    hi = (1.0 - mean) / std
-    return torch.max(torch.min(x_norm, hi), lo)
+def input_gradient(model: torch.nn.Module, x_norm: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
+    """Return the gradient of the loss with respect to the images, not to the model's weights."""
+    with torch.enable_grad():
+        x_norm = x_norm.detach().requires_grad_(True)
+        loss = F.cross_entropy(model(x_norm), y)
+    (gradient,) = torch.autograd.grad(loss, x_norm)
+    return gradient
+
+
+def clamp_normalized(x_norm: torch.Tensor) -> torch.Tensor:
+    """Clamp normalized images so that their pixels stay in [0, 1]."""
+    mean, std = channel_stats(x_norm.device)
+    return torch.clamp(x_norm, min=(0.0 - mean) / std, max=(1.0 - mean) / std)
+
 
 def eps_pixel_to_norm(eps_pixel: float, device: torch.device) -> torch.Tensor:
-    """Convert scalar eps in pixel-space [0,1] to per-channel eps in normalized space."""
-    _, std = to_device_stats(device)
-    return (torch.tensor(eps_pixel, device=device).view(1,1,1,1) / std)
+    """Convert an epsilon in pixel space to one epsilon per channel in normalized space."""
+    _, std = channel_stats(device)
+    return torch.tensor(eps_pixel, device=device) / std

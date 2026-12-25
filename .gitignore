@@ -1,92 +1,38 @@
-# OS / Editor
-.DS_Store
-Thumbs.db
-Desktop.ini
-.vscode/
-.idea/
-*.swp
-*.swo
-
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.egg-info/
-.eggs/
-build/
-dist/
-
-# Virtual environments
 .venv/
 venv/
 env/
-ENV/
-
-# Jupyter
-.ipynb_checkpoints/
-
-# Testing / Coverage
 .pytest_cache/
-.coverage
-.coverage.*
-htmlcov/
-.tox/
-.nox/
+.ruff_cache/
 
-# Logs
-*.log
-logs/
+# CelebA: its terms allow no further copies (the empty folder is kept)
+data/celeba/*
+!data/celeba/.gitkeep
 
-# Results / artifacts (DO NOT COMMIT), except the small metrics JSON
-# files that the README's numbers come from
+# What the experiments write, except the metrics behind the numbers in the README
 results/*
 !results/metrics/
-runs/
-outputs/
-checkpoints/
-weights/
-
-# model files
 *.pt
 *.pth
 *.ckpt
 *.onnx
 
-# TensorBoard
-events.out.tfevents.*
-
-# Weights & Biases
-wandb/
-
-# Secrets
+# Secrets and keys
 .env
 .env.*
-secrets/
 *.pem
 *.key
-
-# Data (DO NOT COMMIT DATASETS)
-# Ignore downloaded CelebA dataset files
-data/celeba/**
-
-# Keep helper scripts inside data/ tracked
-!data/__init__.py
-!data/*.py
-
-# Keep directory structure visible
-!data/celeba/.gitkeep
-
-# graphify knowledge graph (generated locally)
-graphify-out/
-
-# Secrets, keys and machine-local settings: never commit them (.env.example documents the variables)
 *.p12
 *.pfx
 id_rsa*
 id_ed25519*
-!.env.example
 
-# Python environments and caches
-.mypy_cache/
-.ruff_cache/
-coverage.xml
+# Operating systems, editors and logs
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*.log
