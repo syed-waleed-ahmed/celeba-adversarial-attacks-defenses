@@ -1,8 +1,9 @@
 from __future__ import annotations
 import json
+from pathlib import Path
 from typing import Dict, List, Literal
 import torch
-from models.model_utils import get_device, ensure_dir
+from models.model_utils import get_device
 from attacks.fgsm import fgsm_attack
 from attacks.pgd import pgd_attack
 
@@ -72,7 +73,6 @@ def eval_under_attack(
     return results
 
 def save_metrics_json(path: str, payload: dict) -> None:
-    out_dir = path.rsplit("/", 1)[0] if "/" in path else "."
-    ensure_dir(out_dir)
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)

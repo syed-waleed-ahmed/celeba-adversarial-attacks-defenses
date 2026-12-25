@@ -1,6 +1,7 @@
 from __future__ import annotations
 import os
 import random
+from pathlib import Path
 from typing import Any, Dict
 import numpy as np
 import torch
@@ -20,7 +21,7 @@ def ensure_dir(path: str) -> None:
 
 def save_checkpoint(path: str, model: torch.nn.Module, optimizer: torch.optim.Optimizer,
                     epoch: int, best_val_acc: float, extra: Dict[str, Any] | None = None) -> None:
-    ensure_dir(os.path.dirname(path))
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
     ckpt = {
         "model_state": model.state_dict(),
         "optimizer_state": optimizer.state_dict(),

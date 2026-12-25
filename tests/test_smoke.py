@@ -6,6 +6,7 @@ check output shapes and that each perturbation stays inside the epsilon ball
 in pixel space.
 """
 import importlib
+import os
 import sys
 from pathlib import Path
 
@@ -21,7 +22,10 @@ from attacks.attack_utils import to_device_stats  # noqa: E402
 from attacks.fgsm import fgsm_attack  # noqa: E402
 from attacks.pgd import pgd_attack  # noqa: E402
 from evaluation import save_examples  # noqa: E402
+from evaluation.evaluate_model import save_metrics_json  # noqa: E402
+from evaluation.visualization import plot_acc_vs_eps  # noqa: E402
 from experiments import run_attack  # noqa: E402
+from models.model_utils import save_checkpoint  # noqa: E402
 from models.resnet_classifier import ResNetAttributeClassifier  # noqa: E402
 
 IMAGE_SIZE = DataConfig().image_size
@@ -184,3 +188,24 @@ def test_run_attack_draws_the_example_images_with_the_configured_pgd(monkeypatch
     run_attack.main()
 
     assert used == {"steps": 3, "alpha_pixel": 1 / 255}
+
+
+def _write_metrics(path, model):
+    save_metrics_json(path, {"fgsm": {0.0: 1.0}})
+
+
+def _write_plot(path, model):
+    plot_acc_vs_eps({"FGSM": {0.0: 1.0}}, title="Test", save_path=path)
+
+
+def _write_checkpoint(path, model):
+    save_checkpoint(path, model, torch.optim.AdamW(model.parameters()), epoch=1, best_val_acc=1.0)
+
+
+@pytest.mark.parametrize("folder", ["", "new"])
+@pytest.mark.parametrize("write", [_write_metrics, _write_plot, _write_checkpoint])
+def test_output_files_need_no_existing_folder(monkeypatch, tmp_path, model, write, folder):
+    monkeypatch.chdir(tmp_path)
+    path = os.path.join(folder, "output.png")
+    write(path, model)
+    assert os.path.getsize(path) > 0
