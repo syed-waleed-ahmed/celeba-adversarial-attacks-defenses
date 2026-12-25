@@ -63,7 +63,8 @@ def main():
                               eps_pixel=eps_show, method="fgsm", max_batches=1)
     save_adversarial_examples(model, test_loader,
                               out_dir=os.path.join(paths.adv_examples_dir, "baseline"),
-                              eps_pixel=eps_show, method="pgd", max_batches=1)
+                              eps_pixel=eps_show, method="pgd", max_batches=1,
+                              pgd_steps=atk_cfg.pgd_steps, pgd_alpha_pixel=atk_cfg.pgd_alpha)
 
     print(f"[Attack] Metrics: {metrics_path}")
     print(f"[Attack] Plot: {plot_path}")

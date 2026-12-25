@@ -20,6 +20,7 @@ from config import AttackConfig, DataConfig, Paths  # noqa: E402
 from attacks.attack_utils import to_device_stats  # noqa: E402
 from attacks.fgsm import fgsm_attack  # noqa: E402
 from attacks.pgd import pgd_attack  # noqa: E402
+from evaluation import save_examples  # noqa: E402
 from experiments import run_attack  # noqa: E402
 from models.resnet_classifier import ResNetAttributeClassifier  # noqa: E402
 
@@ -157,3 +158,29 @@ def test_run_attack_starts_pgd_from_the_same_point_every_time(monkeypatch, tmp_p
         torch.manual_seed(state_before)
         run_attack.main()
     assert torch.equal(*attacked)
+
+
+def test_run_attack_draws_the_example_images_with_the_configured_pgd(monkeypatch, tmp_path, model,
+                                                                     batch):
+    _, x_norm, y = batch
+    used = {}
+
+    def pgd(model, x, y, eps_pixel, alpha_pixel, steps, random_start):
+        used.update(alpha_pixel=alpha_pixel, steps=steps)
+        return x
+
+    folders = [str(tmp_path / name) for name in ("checkpoints", "metrics", "figures", "examples")]
+    monkeypatch.setattr(run_attack, "Paths", lambda: Paths(*folders))
+    monkeypatch.setattr(run_attack, "AttackConfig", lambda: AttackConfig(pgd_steps=3, pgd_alpha=1 / 255))
+    monkeypatch.setattr(run_attack, "get_device", lambda: CPU)
+    monkeypatch.setattr(run_attack, "make_loaders", lambda cfg: (None, None, [(x_norm, y)]))
+    monkeypatch.setattr(run_attack, "ResNetAttributeClassifier", lambda pretrained: model)
+    monkeypatch.setattr(run_attack, "eval_clean", lambda model, loader: 1.0)
+    monkeypatch.setattr(run_attack, "eval_under_attack", lambda *args, **kwargs: {})
+    monkeypatch.setattr(save_examples, "pgd_attack", pgd)
+    for name in ("load_checkpoint", "plot_acc_vs_eps"):
+        monkeypatch.setattr(run_attack, name, lambda *args, **kwargs: None)
+
+    run_attack.main()
+
+    assert used == {"steps": 3, "alpha_pixel": 1 / 255}
