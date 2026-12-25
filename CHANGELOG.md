@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-25
+
 The published results are unchanged: no experiment was rerun.
 
 ### Fixed
@@ -74,7 +76,8 @@ First release: the Deep Learning final project (University of Twente, Group 16),
 
 Stack: Python, PyTorch, torchvision.
 
-[Unreleased]: https://github.com/syed-waleed-ahmed/celeba-adversarial-attacks-defenses/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/syed-waleed-ahmed/celeba-adversarial-attacks-defenses/compare/v1.0.4...HEAD
+[1.0.4]: https://github.com/syed-waleed-ahmed/celeba-adversarial-attacks-defenses/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/syed-waleed-ahmed/celeba-adversarial-attacks-defenses/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/syed-waleed-ahmed/celeba-adversarial-attacks-defenses/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/syed-waleed-ahmed/celeba-adversarial-attacks-defenses/compare/v1.0.0...v1.0.1
