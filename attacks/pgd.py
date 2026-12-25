@@ -31,7 +31,7 @@ def pgd_attack(
     x0 = x.detach()
     if random_start:
         x_adv = x0 + (2 * torch.rand_like(x0) - 1.0) * eps_norm
-        x_adv = clamp_normalized(x_adv, device)
+        x_adv = clamp_normalized(x_adv)
     else:
         x_adv = x0.clone()
 
@@ -49,6 +49,6 @@ def pgd_attack(
 
             # Project to eps-ball around x0 (normalized space, per-channel)
             x_adv = torch.max(torch.min(x_adv, x0 + eps_norm), x0 - eps_norm)
-            x_adv = clamp_normalized(x_adv.detach(), device)
+            x_adv = clamp_normalized(x_adv.detach())
 
     return x_adv

@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 
 from config import DataConfig, Paths, TrainConfig
-from data.data_loader import CelebAConfig, make_loaders
+from data.data_loader import make_loaders
 from models.model_utils import ensure_dir, get_device, load_checkpoint, set_seed
 from models.resnet_classifier import ResNetAttributeClassifier
 from training.train_baseline import evaluate_accuracy, train_baseline
@@ -17,14 +17,7 @@ def main():
     train_cfg = TrainConfig()
     set_seed(train_cfg.seed)
 
-    loaders_cfg = CelebAConfig(
-        root=data_cfg.root,
-        attribute=data_cfg.attribute,
-        image_size=data_cfg.image_size,
-        batch_size=data_cfg.batch_size,
-        num_workers=data_cfg.num_workers,
-    )
-    train_loader, val_loader, test_loader = make_loaders(loaders_cfg)
+    train_loader, val_loader, test_loader = make_loaders(data_cfg)
 
     model = ResNetAttributeClassifier(pretrained=True)
 

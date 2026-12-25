@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 
 from config import AttackConfig, DataConfig, Paths, TrainConfig
-from data.data_loader import CelebAConfig, make_loaders
+from data.data_loader import make_loaders
 from evaluation.evaluate_model import eval_clean, eval_under_attack, save_metrics_json
 from evaluation.save_examples import save_adversarial_examples
 from evaluation.visualization import plot_acc_vs_eps
@@ -22,14 +22,7 @@ def main():
     # PGD starts from a random point.
     set_seed(TrainConfig().seed)
 
-    loaders_cfg = CelebAConfig(
-        root=data_cfg.root,
-        attribute=data_cfg.attribute,
-        image_size=data_cfg.image_size,
-        batch_size=data_cfg.batch_size,
-        num_workers=data_cfg.num_workers,
-    )
-    _, _, test_loader = make_loaders(loaders_cfg)
+    _, _, test_loader = make_loaders(data_cfg)
 
     device = get_device()
     model = ResNetAttributeClassifier(pretrained=False).to(device)

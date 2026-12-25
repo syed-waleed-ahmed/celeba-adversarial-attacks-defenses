@@ -5,23 +5,10 @@ import os
 import torch
 from torchvision.utils import save_image
 
-from attacks.attack_utils import to_device_stats
 from attacks.fgsm import fgsm_attack
 from attacks.pgd import pgd_attack
+from data.normalization import denormalize
 from models.model_utils import ensure_dir
-
-
-def denormalize(x_norm: torch.Tensor) -> torch.Tensor:
-    """
-    Invert ImageNet normalization:
-      x_norm = (x - mean) / std
-      x      = x_norm * std + mean
-    Returns x in [0,1] for visualization/saving.
-    """
-    device = x_norm.device
-    mean, std = to_device_stats(device)
-    x = x_norm * std + mean
-    return torch.clamp(x, 0.0, 1.0)
 
 
 def _scale_for_visibility(delta: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:
@@ -83,8 +70,8 @@ def save_adversarial_examples(
             raise ValueError("method must be 'fgsm' or 'pgd'")
 
         # Denormalize for saving
-        x_vis = denormalize(x)
-        adv_vis = denormalize(x_adv)
+        x_vis = denormalize(x).clamp(0.0, 1.0)
+        adv_vis = denormalize(x_adv).clamp(0.0, 1.0)
 
         # Compute delta in pixel space
         delta_raw = torch.abs(adv_vis - x_vis)

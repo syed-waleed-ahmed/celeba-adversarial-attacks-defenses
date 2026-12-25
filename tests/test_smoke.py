@@ -13,10 +13,10 @@ from pathlib import Path
 import pytest
 import torch
 
-from attacks.attack_utils import to_device_stats
 from attacks.fgsm import fgsm_attack
 from attacks.pgd import pgd_attack
 from config import AttackConfig, DataConfig, Paths
+from data.normalization import channel_stats, denormalize
 from evaluation import save_examples
 from evaluation.evaluate_model import save_metrics_json
 from evaluation.visualization import plot_acc_vs_eps
@@ -66,15 +66,10 @@ def batch():
     """A random batch in [0, 1] pixel space, its normalized form and labels."""
     g = torch.Generator().manual_seed(0)
     x_pix = torch.rand(BATCH, 3, IMAGE_SIZE, IMAGE_SIZE, generator=g)
-    mean, std = to_device_stats(CPU)
+    mean, std = channel_stats(CPU)
     x_norm = (x_pix - mean) / std
     y = torch.randint(0, NUM_CLASSES, (BATCH,), generator=g)
     return x_pix, x_norm, y
-
-
-def _to_pixel(x_norm):
-    mean, std = to_device_stats(CPU)
-    return x_norm * std + mean
 
 
 def _check_adversarial(model, x_pix, x_norm, x_adv, eps):
@@ -82,7 +77,7 @@ def _check_adversarial(model, x_pix, x_norm, x_adv, eps):
     assert x_adv.dtype == x_norm.dtype
     assert not x_adv.requires_grad
 
-    adv_pix = _to_pixel(x_adv)
+    adv_pix = denormalize(x_adv)
     delta = adv_pix - x_pix
     assert delta.abs().max().item() <= eps + TOL, "perturbation leaves the eps ball"
     assert delta.abs().max().item() > 0, "attack did not perturb the input"

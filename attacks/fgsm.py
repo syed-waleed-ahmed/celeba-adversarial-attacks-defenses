@@ -33,5 +33,5 @@ def fgsm_attack(
         grad_sign = x_adv.grad.detach().sign()
         x_adv = x_adv + eps_norm * grad_sign
 
-    x_adv = clamp_normalized(x_adv.detach(), device)
+    x_adv = clamp_normalized(x_adv.detach())
     return x_adv
