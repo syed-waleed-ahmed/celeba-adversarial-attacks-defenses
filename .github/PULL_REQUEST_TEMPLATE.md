@@ -8,7 +8,7 @@
 
 ## Checklist
 
-- [ ] `python -m compileall -q .` and `python -m pytest -v tests` pass (the checks CI runs)
+- [ ] `ruff check .`, `ruff format --check .` and `python -m pytest -v tests` pass (the checks CI runs)
 - [ ] If the change touches training, the attacks, the defense or evaluation: the affected experiment scripts were run (say which, on what hardware, and whether the numbers changed)
 - [ ] The numbers in `results/metrics/` and the README are unchanged, or this pull request describes the run that changed them
 - [ ] Epsilons stay in pixel space, and evaluation still uses only the test split
