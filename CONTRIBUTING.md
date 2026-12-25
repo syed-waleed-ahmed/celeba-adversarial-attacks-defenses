@@ -2,10 +2,11 @@
 
 This repository is the Deep Learning final project of Group 16: a ResNet-18 classifier for
 the CelebA Smiling attribute, attacked with FGSM and PGD and defended with FGSM adversarial
-training. The project is finished and maintained on a best-effort basis. The code and the
-results in `results/metrics/` stay as they were submitted, and Dependabot keeps the lower
-bounds in `requirements.txt` current, so the most useful contributions help others
-reproduce the work.
+training. The project is finished and maintained on a best-effort basis. The results in
+`results/metrics/` stay as they were submitted, and Dependabot keeps the lower bounds in the
+requirements files current, so the most useful contributions help others reproduce the work.
+The code as submitted is
+[release 1.0.0](https://github.com/syed-waleed-ahmed/celeba-adversarial-attacks-defenses/releases/tag/v1.0.0).
 
 By participating, you agree to abide by our [Code of Conduct](CODE_OF_CONDUCT.md).
 
@@ -27,54 +28,35 @@ repository's MIT License covers the code only.
 
 ## Development setup
 
-Use Python 3.12, as CI does, or newer. Create and activate a virtual environment as the
-README's [Setup Instructions](README.md#setup-instructions) describe. `requirements.txt`
-leaves PyTorch out, so install `torch` and `torchvision` for your platform and CUDA version
-from [pytorch.org](https://pytorch.org/get-started/locally/) first, then the rest:
-
-```bash
-pip install -r requirements.txt
-```
-
-For the checks alone, the CPU build and three packages are enough; this is what CI installs:
+Use Python 3.12, as CI does, or newer. Set up a virtual environment, PyTorch and
+`requirements.txt` as the README's [Setup](README.md#setup) describes, and run the scripts as in
+[Running the experiments](README.md#running-the-experiments). For the checks, install
+`requirements-dev.txt`, which includes `requirements.txt`. The CPU build of PyTorch is enough
+for them, and it is what CI uses:
 
 ```bash
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-pip install numpy matplotlib pytest
+pip install -r requirements-dev.txt
 ```
-
-Run the experiments from the repository root, in the README's order:
-
-```bash
-python -m experiments.run_baseline     # train the baseline, save its best checkpoint
-python -m experiments.run_attack       # FGSM and PGD against the baseline
-python -m experiments.run_defense      # FGSM adversarial training, then the same attacks
-python -m experiments.compare_results  # baseline vs defended plot
-```
-
-`run_attack` loads the checkpoint that `run_baseline` saves to `results/checkpoints/`, and
-`compare_results` reads the metrics files that `run_attack` and `run_defense` write to
-`results/metrics/`. The first script to load the data downloads CelebA, and both training
-scripts fetch ImageNet weights for ResNet-18. The settings (attribute, image size, batch
-size, epochs, epsilons, PGD steps and seed) are in [`config.py`](config.py).
 
 ## Checks
 
-CI is a smoke test: it trains nothing, does not download CelebA and fetches no pretrained
-weights. It installs the CPU build of PyTorch and runs these from the repository root, with
-`MPLBACKEND=Agg` so matplotlib needs no display. Run the same before opening a pull
-request:
+Run these from the repository root before opening a pull request:
 
 ```bash
-python -m compileall -q .
+ruff check .
+ruff format --check .
 python -m pytest -v tests
 ```
 
-[`tests/test_smoke.py`](tests/test_smoke.py) imports every module, builds ResNet-18 without
-pretrained weights, runs FGSM and PGD on a small random batch at each non-zero epsilon in
-`config.py`, and checks the output shapes and that every perturbation stays inside the
-epsilon ball in pixel space. The workflow is
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the same and also
+`python -m compileall -q .`. That one takes minutes in a folder that holds a virtual
+environment, because it compiles the installed packages too.
+
+The tests train nothing on real data, do not download CelebA and fetch no pretrained weights.
+They check that every change of a pixel stays within epsilon, that training keeps the best
+epoch, and that the four scripts run one after the other on small random images and write
+metrics files with the layout of the published ones.
 
 A change to training, the attacks, the defense or evaluation should also be run with the
 affected experiment script. Say in the pull request which scripts you ran, on what
@@ -84,7 +66,7 @@ hardware, and whether the numbers in `results/metrics/` changed.
 
 - Scripts run as modules from the repository root (`python -m experiments.run_attack`),
   so their imports resolve from there.
-- Experiment settings live in the dataclasses in `config.py`.
+- Experiment settings and the names of the result files live in `config.py`.
 - Epsilons are given in pixel space (the [0, 1] scale, such as `8/255`). The attacks work
   on normalized inputs and convert epsilon with the helpers in `attacks/attack_utils.py`.
 - The validation split picks the best checkpoint; evaluation uses only the test split.
