@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "Adversarial Attacks and Defenses on the CelebA Dataset"
+abstract: >-
+  A study of a ResNet-18 that classifies the Smiling attribute of CelebA: how FGSM and
+  PGD attacks lower its accuracy, and how much FGSM adversarial training helps. Final
+  project of the course Deep Learning, University of Twente.
+authors:
+  - given-names: Rosen
+    family-names: Stoev
+  - given-names: Syed Waleed
+    family-names: Ahmed
+  - given-names: Alan
+    family-names: Nessipbayev
+  - given-names: Matthijs
+    name-particle: van der
+    family-names: Bent
+license: MIT
+repository-code: "https://github.com/syed-waleed-ahmed/celeba-adversarial-attacks-defenses"
+keywords:
+  - adversarial robustness
+  - adversarial training
+  - FGSM
+  - PGD
+  - deep learning

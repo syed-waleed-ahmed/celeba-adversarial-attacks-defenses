@@ -1,17 +1,10 @@
-# Summary
+## What and why
 
-<!-- What does this change do, and why? -->
+<!-- What does this change, and what problem does it solve? Link the issue, for example "Fixes #123". -->
 
-## Related issues
+## How it was tested
 
-<!-- e.g. Closes #123 -->
-
-## Type of change
-
-- [ ] Bug fix
-- [ ] Reproduction fix (setup, dependencies or dataset loading)
-- [ ] Documentation
-- [ ] Tests or CI
+<!-- The commands you ran, on what hardware, and whether any number changed. -->
 
 ## Checklist
 
