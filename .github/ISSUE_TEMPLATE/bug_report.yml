@@ -1,0 +1,60 @@
+name: Bug report
+description: Report a script that fails, or results that differ from the README.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report a vulnerability privately, as [SECURITY.md](https://github.com/syed-waleed-ahmed/celeba-adversarial-attacks-defenses/blob/main/SECURITY.md) describes, not here.
+
+        Please don't attach CelebA images or adversarial examples made from them: the terms of the dataset
+        don't allow passing on any part of it.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      multiple: true
+      options:
+        - "Setup (requirements.txt)"
+        - "Download or loading of CelebA"
+        - "Baseline training (run_baseline)"
+        - "Attacks (run_attack)"
+        - "Adversarial training (run_defense)"
+        - "Comparison plot (compare_results)"
+        - "Tests or CI"
+        - "Documentation"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: |
+        What you expected and what happened. For different results: the numbers you got, and any change you
+        made to `config.py`.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: |
+        The command, run from the root of the repository, for example `python -m experiments.run_attack`.
+        If a script fails at once, check that the one before it finished: `run_attack` needs the checkpoint
+        of `run_baseline`, and `compare_results` needs the metrics of `run_attack` and `run_defense`.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error output
+      description: |
+        The full traceback.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Version and environment
+      description: |
+        Python, PyTorch and torchvision version, operating system, and CPU or GPU model.
+    validations:
+      required: true
