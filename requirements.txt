@@ -1,4 +1,4 @@
 # PyTorch is not listed: install the build for your platform first, as the README describes.
-gdown>=7.0.0 # torchvision downloads CelebA with it
+gdown>=7.0.1 # torchvision downloads CelebA with it
 matplotlib>=3.11.2
 numpy>=2.5.5
