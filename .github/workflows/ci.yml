@@ -28,18 +28,25 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: requirements*.txt
 
-      # requirements.txt leaves PyTorch out (see the README), so CI installs the
-      # CPU build here, plus the other packages the code imports. CelebA is not
-      # downloaded and no pretrained weights are fetched.
-      - name: Install CPU-only PyTorch and test dependencies
+      # The requirements files leave PyTorch out (see the README), so CI installs
+      # the CPU build first. CelebA is not downloaded and no pretrained weights
+      # are fetched.
+      - name: Install CPU-only PyTorch and the requirements
         run: |
           python -m pip install --upgrade pip
           pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          pip install numpy matplotlib pytest
+          pip install -r requirements-dev.txt
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Check the format
+        run: ruff format --check .
 
       - name: Byte-compile everything
         run: python -m compileall -q .
 
-      - name: Import every module, then smoke-test the model and attacks
+      - name: Test
         run: python -m pytest -v tests
