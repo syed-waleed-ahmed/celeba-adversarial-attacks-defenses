@@ -46,8 +46,7 @@ def main():
         save_path=defended_ckpt,
         method=defense_method,
         eps_pixel=eps_train,
-        pgd_steps=atk_cfg.pgd_steps,
-        pgd_alpha_pixel=atk_cfg.pgd_alpha,
+        attack_cfg=atk_cfg,
         mix_clean=0.5,
     )
 
@@ -56,15 +55,8 @@ def main():
     model.to(device)
 
     clean_acc = eval_clean(model, test_loader)
-    fgsm_curve = eval_under_attack(model, test_loader, atk_cfg.eps_list, attack="fgsm")
-    pgd_curve = eval_under_attack(
-        model,
-        test_loader,
-        atk_cfg.eps_list,
-        attack="pgd",
-        pgd_steps=atk_cfg.pgd_steps,
-        pgd_alpha=atk_cfg.pgd_alpha,
-    )
+    fgsm_curve = eval_under_attack(model, test_loader, "fgsm", atk_cfg)
+    pgd_curve = eval_under_attack(model, test_loader, "pgd", atk_cfg)
 
     metrics_path = os.path.join(
         paths.metrics_dir, f"defended_{defense_method}_{data_cfg.attribute.lower()}.json"

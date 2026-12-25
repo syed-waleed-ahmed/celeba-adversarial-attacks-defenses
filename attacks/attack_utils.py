@@ -1,8 +1,18 @@
-"""Pixel-space limits for attacks that work on normalized images."""
+"""What the attacks share: the input gradient, and pixel-space limits in normalized space."""
 
 import torch
+import torch.nn.functional as F
 
 from data.normalization import channel_stats
+
+
+def input_gradient(model: torch.nn.Module, x_norm: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
+    """Return the gradient of the loss with respect to the images, not to the model's weights."""
+    with torch.enable_grad():
+        x_norm = x_norm.detach().requires_grad_(True)
+        loss = F.cross_entropy(model(x_norm), y)
+    (gradient,) = torch.autograd.grad(loss, x_norm)
+    return gradient
 
 
 def clamp_normalized(x_norm: torch.Tensor) -> torch.Tensor:

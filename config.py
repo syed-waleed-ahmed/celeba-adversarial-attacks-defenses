@@ -1,6 +1,9 @@
-from __future__ import annotations
+"""All settings of the experiments. Epsilons and step sizes are on the [0, 1] scale of pixels."""
 
 from dataclasses import dataclass, field
+from typing import Literal
+
+AttackMethod = Literal["fgsm", "pgd"]
 
 
 @dataclass

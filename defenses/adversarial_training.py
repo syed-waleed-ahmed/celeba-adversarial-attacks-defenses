@@ -4,8 +4,8 @@ import torch
 import torch.nn as nn
 from torch.amp import GradScaler, autocast
 
-from attacks.fgsm import fgsm_attack
-from attacks.pgd import pgd_attack
+from attacks.attack import attack_batch
+from config import AttackConfig, AttackMethod
 from models.model_utils import get_device, save_checkpoint
 from training.train_baseline import evaluate_accuracy
 
@@ -19,15 +19,14 @@ def train_adversarial(
     weight_decay: float,
     amp: bool,
     save_path: str,
-    method: str,
+    method: AttackMethod,
     eps_pixel: float,
-    pgd_steps: int = 10,
-    pgd_alpha_pixel: float = 2 / 255,
+    attack_cfg: AttackConfig,
     mix_clean: float = 0.5,
 ) -> None:
     """
-    Adversarial training: generate adversarial examples on-the-fly and train on a mix.
-    mix_clean=0.5 means ~50% clean + ~50% adversarial (randomized selection each batch).
+    Train on batches of which a random part is attacked first.
+    mix_clean is the part that stays clean, 0.5 for half of each batch.
     """
     device = get_device()
     model.to(device)
@@ -37,7 +36,6 @@ def train_adversarial(
     scaler = GradScaler("cuda", enabled=(amp and device.type == "cuda"))
 
     best_val_acc = -1.0
-    method_l = method.lower()
 
     for epoch in range(1, epochs + 1):
         model.train()
@@ -47,48 +45,21 @@ def train_adversarial(
             x = x.to(device, non_blocking=True)
             y = y.to(device, non_blocking=True)
 
-            # Generate adversarial examples in eval mode
-            model.eval()
-            if method_l == "fgsm":
-                x_adv = fgsm_attack(model, x, y, eps_pixel=eps_pixel)
-            elif method_l == "pgd":
-                with torch.enable_grad():
-                    x_adv = pgd_attack(
-                        model,
-                        x,
-                        y,
-                        eps_pixel=eps_pixel,
-                        alpha_pixel=pgd_alpha_pixel,
-                        steps=pgd_steps,
-                        random_start=True,
-                    )
-            else:
-                raise ValueError("method must be 'fgsm' or 'pgd'")
+            x_adv = attack_batch(model, x, y, method, eps_pixel, attack_cfg)
 
-            # Back to train mode for optimization
+            # The attack puts the model in evaluation mode.
             model.train()
 
-            # Random mix clean & adv
-            if 0.0 < mix_clean < 1.0:
-                n = x.size(0)
-                k = int(round(n * mix_clean))
-                perm = torch.randperm(n, device=device)
-                clean_idx = perm[:k]
-                adv_idx = perm[k:]
-
-                x_mix = x.clone()
-                x_mix[adv_idx] = x_adv[adv_idx]
-                y_mix = y
-            elif mix_clean <= 0.0:
-                x_mix, y_mix = x_adv, y
-            else:
-                x_mix, y_mix = x, y
+            n_clean = round(len(x) * mix_clean)
+            attacked = torch.randperm(len(x), device=device)[n_clean:]
+            x_mix = x.clone()
+            x_mix[attacked] = x_adv[attacked]
 
             optimizer.zero_grad(set_to_none=True)
 
             with autocast("cuda", enabled=(amp and device.type == "cuda")):
                 logits = model(x_mix)
-                loss = criterion(logits, y_mix)
+                loss = criterion(logits, y)
 
             scaler.scale(loss).backward()
             scaler.step(optimizer)

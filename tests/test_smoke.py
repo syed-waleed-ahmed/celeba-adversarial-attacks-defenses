@@ -13,11 +13,11 @@ from pathlib import Path
 import pytest
 import torch
 
+from attacks import attack
 from attacks.fgsm import fgsm_attack
 from attacks.pgd import pgd_attack
 from config import AttackConfig, DataConfig, Paths
 from data.normalization import channel_stats, denormalize
-from evaluation import save_examples
 from evaluation.evaluate_model import save_metrics_json
 from evaluation.visualization import plot_acc_vs_eps
 from experiments import run_attack
@@ -118,7 +118,6 @@ def test_pgd_stays_within_eps(model, batch, eps):
         eps_pixel=eps,
         alpha_pixel=ATTACK_CFG.pgd_alpha,
         steps=ATTACK_CFG.pgd_steps,
-        random_start=True,
     )
     assert torch.equal(x_norm, before), "PGD modified its input in place"
     _check_adversarial(model, x_pix, x_norm, x_adv, eps)
@@ -140,13 +139,30 @@ def test_zero_eps_returns_input(model, batch):
     )
 
 
+@pytest.mark.parametrize("method", ["fgsm", "pgd"])
+def test_an_attack_leaves_the_gradients_of_the_model_alone(model, batch, method):
+    _, x_norm, y = batch
+    weight = next(model.parameters())
+    weight.grad = torch.ones_like(weight)
+
+    attack.attack_batch(model, x_norm, y, method, 8 / 255, ATTACK_CFG)
+
+    assert torch.equal(weight.grad, torch.ones_like(weight))
+
+
+def test_an_unknown_attack_is_rejected(model, batch):
+    _, x_norm, y = batch
+    with pytest.raises(ValueError, match="Unknown attack 'cw'"):
+        attack.attack_batch(model, x_norm, y, "cw", 8 / 255, ATTACK_CFG)
+
+
 def test_run_attack_starts_pgd_from_the_same_point_every_time(monkeypatch, tmp_path, model, batch):
     """PGD starts from a random point, so its results repeat only if run_attack sets a seed."""
     _, x_norm, y = batch
     attacked = []
 
-    def eval_under_attack(model, loader, eps_list, attack, **_):
-        if attack == "pgd":
+    def eval_under_attack(model, loader, method, cfg):
+        if method == "pgd":
             attacked.append(
                 pgd_attack(
                     model, x_norm, y, eps_pixel=8 / 255, alpha_pixel=ATTACK_CFG.pgd_alpha, steps=1
@@ -176,7 +192,7 @@ def test_run_attack_draws_the_example_images_with_the_configured_pgd(
     _, x_norm, y = batch
     used = {}
 
-    def pgd(model, x, y, eps_pixel, alpha_pixel, steps, random_start):
+    def pgd(model, x, y, eps_pixel, alpha_pixel, steps):
         used.update(alpha_pixel=alpha_pixel, steps=steps)
         return x
 
@@ -190,7 +206,7 @@ def test_run_attack_draws_the_example_images_with_the_configured_pgd(
     monkeypatch.setattr(run_attack, "ResNetAttributeClassifier", lambda pretrained: model)
     monkeypatch.setattr(run_attack, "eval_clean", lambda model, loader: 1.0)
     monkeypatch.setattr(run_attack, "eval_under_attack", lambda *args, **kwargs: {})
-    monkeypatch.setattr(save_examples, "pgd_attack", pgd)
+    monkeypatch.setattr(attack, "pgd_attack", pgd)
     for name in ("load_checkpoint", "plot_acc_vs_eps"):
         monkeypatch.setattr(run_attack, name, lambda *args, **kwargs: None)
 

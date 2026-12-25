@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 from config import AttackConfig, DataConfig, Paths, TrainConfig
 from data.data_loader import make_loaders
@@ -33,15 +34,8 @@ def main():
     load_checkpoint(baseline_ckpt, model, device)
 
     clean_acc = eval_clean(model, test_loader)
-    fgsm_curve = eval_under_attack(model, test_loader, atk_cfg.eps_list, attack="fgsm")
-    pgd_curve = eval_under_attack(
-        model,
-        test_loader,
-        atk_cfg.eps_list,
-        attack="pgd",
-        pgd_steps=atk_cfg.pgd_steps,
-        pgd_alpha=atk_cfg.pgd_alpha,
-    )
+    fgsm_curve = eval_under_attack(model, test_loader, "fgsm", atk_cfg)
+    pgd_curve = eval_under_attack(model, test_loader, "pgd", atk_cfg)
 
     metrics_path = os.path.join(
         paths.metrics_dir, f"baseline_attack_{data_cfg.attribute.lower()}.json"
@@ -69,24 +63,9 @@ def main():
 
     # save some example images at a representative epsilon
     eps_show = 8 / 255
-    save_adversarial_examples(
-        model,
-        test_loader,
-        out_dir=os.path.join(paths.adv_examples_dir, "baseline"),
-        eps_pixel=eps_show,
-        method="fgsm",
-        max_batches=1,
-    )
-    save_adversarial_examples(
-        model,
-        test_loader,
-        out_dir=os.path.join(paths.adv_examples_dir, "baseline"),
-        eps_pixel=eps_show,
-        method="pgd",
-        max_batches=1,
-        pgd_steps=atk_cfg.pgd_steps,
-        pgd_alpha_pixel=atk_cfg.pgd_alpha,
-    )
+    out_dir = Path(paths.adv_examples_dir) / "baseline"
+    for method in ("fgsm", "pgd"):
+        save_adversarial_examples(model, test_loader, out_dir, method, eps_show, atk_cfg)
 
     print(f"[Attack] Metrics: {metrics_path}")
     print(f"[Attack] Plot: {plot_path}")

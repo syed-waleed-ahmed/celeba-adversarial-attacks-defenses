@@ -2,15 +2,12 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Literal
 
 import torch
 
-from attacks.fgsm import fgsm_attack
-from attacks.pgd import pgd_attack
+from attacks.attack import attack_batch
+from config import AttackConfig, AttackMethod
 from models.model_utils import get_device
-
-AttackType = Literal["clean", "fgsm", "pgd"]
 
 
 @torch.no_grad()
@@ -29,53 +26,28 @@ def eval_clean(model: torch.nn.Module, loader) -> float:
 
 
 def eval_under_attack(
-    model: torch.nn.Module,
-    loader,
-    eps_list: list[float],
-    attack: AttackType,
-    pgd_steps: int = 10,
-    pgd_alpha: float = 2 / 255,
+    model: torch.nn.Module, loader, method: AttackMethod, cfg: AttackConfig
 ) -> dict[float, float]:
+    """Return the accuracy at each epsilon of `cfg.eps_list` under the attack `method`."""
     device = get_device()
     model.eval()
     results: dict[float, float] = {}
 
-    for eps in eps_list:
+    for eps in cfg.eps_list:
         correct, total = 0, 0
 
         for x, y in loader:
             x = x.to(device, non_blocking=True)
             y = y.to(device, non_blocking=True)
+            x_adv = attack_batch(model, x, y, method, eps, cfg)
 
-            if attack == "clean":
-                x_adv = x
-            elif attack == "fgsm":
-                # fgsm_attack already enables grads internally
-                x_adv = fgsm_attack(model, x, y, eps_pixel=eps)
-            elif attack == "pgd":
-                # pgd_attack is now bulletproof too, but keeping explicit grad is fine
-                with torch.enable_grad():
-                    x_adv = pgd_attack(
-                        model,
-                        x,
-                        y,
-                        eps_pixel=eps,
-                        alpha_pixel=pgd_alpha,
-                        steps=pgd_steps,
-                        random_start=True,
-                    )
-            else:
-                raise ValueError("attack must be clean/fgsm/pgd")
-
-            # Inference under no_grad
             with torch.no_grad():
                 logits = model(x_adv)
-                pred = logits.argmax(dim=1)
-                correct += (pred == y).sum().item()
-                total += y.numel()
+            correct += (logits.argmax(dim=1) == y).sum().item()
+            total += y.numel()
 
-        results[float(eps)] = correct / max(total, 1)
-        print(f"[Eval {attack}] eps={eps:.6f} acc={results[float(eps)]:.4f}")
+        results[eps] = correct / max(total, 1)
+        print(f"[Eval {method}] eps={eps:.6f} acc={results[eps]:.4f}")
 
     return results
 

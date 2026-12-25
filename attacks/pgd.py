@@ -1,54 +1,33 @@
-from __future__ import annotations
+"""Projected Gradient Descent within an L-infinity ball (Madry et al., 2018)."""
 
 import torch
-import torch.nn.functional as F
 
-from attacks.attack_utils import clamp_normalized, eps_pixel_to_norm
+from attacks.attack_utils import clamp_normalized, eps_pixel_to_norm, input_gradient
 
 
 def pgd_attack(
     model: torch.nn.Module,
-    x: torch.Tensor,
+    x_norm: torch.Tensor,
     y: torch.Tensor,
     eps_pixel: float,
     alpha_pixel: float,
     steps: int,
-    random_start: bool = True,
 ) -> torch.Tensor:
-    """
-    L-infinity PGD in normalized space (x is already normalized).
-    eps_pixel/alpha_pixel are specified in pixel space [0,1] and converted per-channel.
+    """Take `steps` steps of size `alpha_pixel` that raise the loss, from a random start.
+
+    After each step the images are brought back to within `eps_pixel` of the original ones.
+    The images are normalized, while `eps_pixel` and `alpha_pixel` are on the [0, 1] scale of
+    pixels, such as 8/255. The attack leaves the model in evaluation mode.
     """
     if eps_pixel <= 0 or steps <= 0:
-        return x
-
-    device = x.device
-    eps_norm = eps_pixel_to_norm(eps_pixel, device)
-    alpha_norm = eps_pixel_to_norm(alpha_pixel, device)
+        return x_norm
 
     model.eval()
+    eps_norm = eps_pixel_to_norm(eps_pixel, x_norm.device)
+    alpha_norm = eps_pixel_to_norm(alpha_pixel, x_norm.device)
 
-    x0 = x.detach()
-    if random_start:
-        x_adv = x0 + (2 * torch.rand_like(x0) - 1.0) * eps_norm
-        x_adv = clamp_normalized(x_adv)
-    else:
-        x_adv = x0.clone()
-
-    with torch.enable_grad():
-        for _ in range(steps):
-            x_adv = x_adv.detach().requires_grad_(True)
-            logits = model(x_adv)
-            loss = F.cross_entropy(logits, y)
-
-            model.zero_grad(set_to_none=True)
-            loss.backward()
-
-            grad_sign = x_adv.grad.detach().sign()
-            x_adv = x_adv + alpha_norm * grad_sign
-
-            # Project to eps-ball around x0 (normalized space, per-channel)
-            x_adv = torch.max(torch.min(x_adv, x0 + eps_norm), x0 - eps_norm)
-            x_adv = clamp_normalized(x_adv.detach())
-
+    x_adv = clamp_normalized(x_norm + (2 * torch.rand_like(x_norm) - 1) * eps_norm)
+    for _ in range(steps):
+        x_adv = x_adv + alpha_norm * input_gradient(model, x_adv, y).sign()
+        x_adv = clamp_normalized(torch.clamp(x_adv, x_norm - eps_norm, x_norm + eps_norm))
     return x_adv
