@@ -5,29 +5,26 @@ FGSM and PGD on a small random batch at the image size from config.py, and
 check output shapes and that each perturbation stays inside the epsilon ball
 in pixel space.
 """
+
 import importlib
 import os
-import sys
 from pathlib import Path
 
 import pytest
 import torch
 
+from attacks.attack_utils import to_device_stats
+from attacks.fgsm import fgsm_attack
+from attacks.pgd import pgd_attack
+from config import AttackConfig, DataConfig, Paths
+from evaluation import save_examples
+from evaluation.evaluate_model import save_metrics_json
+from evaluation.visualization import plot_acc_vs_eps
+from experiments import run_attack
+from models.model_utils import save_checkpoint
+from models.resnet_classifier import ResNetAttributeClassifier
+
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from config import AttackConfig, DataConfig, Paths  # noqa: E402
-from attacks.attack_utils import to_device_stats  # noqa: E402
-from attacks.fgsm import fgsm_attack  # noqa: E402
-from attacks.pgd import pgd_attack  # noqa: E402
-from evaluation import save_examples  # noqa: E402
-from evaluation.evaluate_model import save_metrics_json  # noqa: E402
-from evaluation.visualization import plot_acc_vs_eps  # noqa: E402
-from experiments import run_attack  # noqa: E402
-from models.model_utils import save_checkpoint  # noqa: E402
-from models.resnet_classifier import ResNetAttributeClassifier  # noqa: E402
-
 IMAGE_SIZE = DataConfig().image_size
 ATTACK_CFG = AttackConfig()
 BATCH = 4
@@ -120,7 +117,9 @@ def test_pgd_stays_within_eps(model, batch, eps):
     before = x_norm.clone()
     torch.manual_seed(0)
     x_adv = pgd_attack(
-        model, x_norm, y,
+        model,
+        x_norm,
+        y,
         eps_pixel=eps,
         alpha_pixel=ATTACK_CFG.pgd_alpha,
         steps=ATTACK_CFG.pgd_steps,
@@ -133,8 +132,17 @@ def test_pgd_stays_within_eps(model, batch, eps):
 def test_zero_eps_returns_input(model, batch):
     _, x_norm, y = batch
     assert fgsm_attack(model, x_norm, y, eps_pixel=0.0) is x_norm
-    assert pgd_attack(model, x_norm, y, eps_pixel=0.0, alpha_pixel=ATTACK_CFG.pgd_alpha,
-                      steps=ATTACK_CFG.pgd_steps) is x_norm
+    assert (
+        pgd_attack(
+            model,
+            x_norm,
+            y,
+            eps_pixel=0.0,
+            alpha_pixel=ATTACK_CFG.pgd_alpha,
+            steps=ATTACK_CFG.pgd_steps,
+        )
+        is x_norm
+    )
 
 
 def test_run_attack_starts_pgd_from_the_same_point_every_time(monkeypatch, tmp_path, model, batch):
@@ -144,8 +152,11 @@ def test_run_attack_starts_pgd_from_the_same_point_every_time(monkeypatch, tmp_p
 
     def eval_under_attack(model, loader, eps_list, attack, **_):
         if attack == "pgd":
-            attacked.append(pgd_attack(model, x_norm, y, eps_pixel=8 / 255,
-                                       alpha_pixel=ATTACK_CFG.pgd_alpha, steps=1))
+            attacked.append(
+                pgd_attack(
+                    model, x_norm, y, eps_pixel=8 / 255, alpha_pixel=ATTACK_CFG.pgd_alpha, steps=1
+                )
+            )
         return {}
 
     folders = [str(tmp_path / name) for name in ("checkpoints", "metrics", "figures", "examples")]
@@ -164,8 +175,9 @@ def test_run_attack_starts_pgd_from_the_same_point_every_time(monkeypatch, tmp_p
     assert torch.equal(*attacked)
 
 
-def test_run_attack_draws_the_example_images_with_the_configured_pgd(monkeypatch, tmp_path, model,
-                                                                     batch):
+def test_run_attack_draws_the_example_images_with_the_configured_pgd(
+    monkeypatch, tmp_path, model, batch
+):
     _, x_norm, y = batch
     used = {}
 
@@ -175,7 +187,9 @@ def test_run_attack_draws_the_example_images_with_the_configured_pgd(monkeypatch
 
     folders = [str(tmp_path / name) for name in ("checkpoints", "metrics", "figures", "examples")]
     monkeypatch.setattr(run_attack, "Paths", lambda: Paths(*folders))
-    monkeypatch.setattr(run_attack, "AttackConfig", lambda: AttackConfig(pgd_steps=3, pgd_alpha=1 / 255))
+    monkeypatch.setattr(
+        run_attack, "AttackConfig", lambda: AttackConfig(pgd_steps=3, pgd_alpha=1 / 255)
+    )
     monkeypatch.setattr(run_attack, "get_device", lambda: CPU)
     monkeypatch.setattr(run_attack, "make_loaders", lambda cfg: (None, None, [(x_norm, y)]))
     monkeypatch.setattr(run_attack, "ResNetAttributeClassifier", lambda pretrained: model)

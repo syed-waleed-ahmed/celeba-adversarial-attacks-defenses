@@ -1,14 +1,17 @@
 from __future__ import annotations
+
 import json
 import os
 
 from config import DataConfig, Paths
-from models.model_utils import ensure_dir
 from evaluation.visualization import plot_acc_vs_eps
+from models.model_utils import ensure_dir
+
 
 def load_json(path: str) -> dict:
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         return json.load(f)
+
 
 def main():
     paths = Paths()
@@ -16,8 +19,12 @@ def main():
 
     data_cfg = DataConfig()
 
-    baseline_metrics = os.path.join(paths.metrics_dir, f"baseline_attack_{data_cfg.attribute.lower()}.json")
-    defended_metrics = os.path.join(paths.metrics_dir, f"defended_fgsm_{data_cfg.attribute.lower()}.json")
+    baseline_metrics = os.path.join(
+        paths.metrics_dir, f"baseline_attack_{data_cfg.attribute.lower()}.json"
+    )
+    defended_metrics = os.path.join(
+        paths.metrics_dir, f"defended_fgsm_{data_cfg.attribute.lower()}.json"
+    )
 
     b = load_json(baseline_metrics)
     d = load_json(defended_metrics)
@@ -33,9 +40,14 @@ def main():
         "Defended-PGD": to_float_keys(d["pgd"]),
     }
 
-    save_path = os.path.join(paths.figures_dir, f"compare_baseline_vs_defense_{data_cfg.attribute.lower()}.png")
-    plot_acc_vs_eps(curves, title=f"Baseline vs Defense ({data_cfg.attribute})", save_path=save_path)
+    save_path = os.path.join(
+        paths.figures_dir, f"compare_baseline_vs_defense_{data_cfg.attribute.lower()}.png"
+    )
+    plot_acc_vs_eps(
+        curves, title=f"Baseline vs Defense ({data_cfg.attribute})", save_path=save_path
+    )
     print(f"[Compare] Saved: {save_path}")
+
 
 if __name__ == "__main__":
     main()

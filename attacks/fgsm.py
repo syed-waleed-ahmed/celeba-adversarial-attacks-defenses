@@ -1,13 +1,13 @@
 from __future__ import annotations
+
 import torch
 import torch.nn.functional as F
+
 from attacks.attack_utils import clamp_normalized, eps_pixel_to_norm
 
+
 def fgsm_attack(
-    model: torch.nn.Module,
-    x_norm: torch.Tensor,
-    y: torch.Tensor,
-    eps_pixel: float
+    model: torch.nn.Module, x_norm: torch.Tensor, y: torch.Tensor, eps_pixel: float
 ) -> torch.Tensor:
     """
     FGSM on normalized inputs.
@@ -21,7 +21,7 @@ def fgsm_attack(
     eps_norm = eps_pixel_to_norm(eps_pixel, device)
 
     model.eval()
-    
+
     with torch.enable_grad():
         x_adv = x_norm.detach().clone().requires_grad_(True)
         logits = model(x_adv)

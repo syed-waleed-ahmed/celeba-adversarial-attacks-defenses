@@ -1,6 +1,7 @@
 from __future__ import annotations
+
 from dataclasses import dataclass, field
-from typing import List
+
 
 @dataclass
 class DataConfig:
@@ -10,6 +11,7 @@ class DataConfig:
     batch_size: int = 64
     num_workers: int = 4
 
+
 @dataclass
 class TrainConfig:
     epochs: int = 5
@@ -18,13 +20,15 @@ class TrainConfig:
     amp: bool = True
     seed: int = 42
 
+
 @dataclass
 class AttackConfig:
-    eps_list: List[float] = field(default_factory=lambda: [
-        0.0, 1/255, 2/255, 4/255, 8/255, 16/255
-    ])
+    eps_list: list[float] = field(
+        default_factory=lambda: [0.0, 1 / 255, 2 / 255, 4 / 255, 8 / 255, 16 / 255]
+    )
     pgd_steps: int = 10
-    pgd_alpha: float = 2/255
+    pgd_alpha: float = 2 / 255
+
 
 @dataclass
 class Paths:

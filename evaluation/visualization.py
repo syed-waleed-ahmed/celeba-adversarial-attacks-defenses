@@ -1,9 +1,11 @@
 from __future__ import annotations
+
 from pathlib import Path
-from typing import Dict
+
 import matplotlib.pyplot as plt
 
-def plot_acc_vs_eps(curves: Dict[str, Dict[float, float]], title: str, save_path: str) -> None:
+
+def plot_acc_vs_eps(curves: dict[str, dict[float, float]], title: str, save_path: str) -> None:
     """
     curves: {"baseline_fgsm": {eps:acc, ...}, "defended_fgsm": {...}}
     """

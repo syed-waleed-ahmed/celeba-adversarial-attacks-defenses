@@ -1,11 +1,14 @@
 from __future__ import annotations
+
 import torch
 import torch.nn as nn
-from torch.amp import autocast, GradScaler
-from models.model_utils import get_device, save_checkpoint
-from training.train_baseline import evaluate_accuracy
+from torch.amp import GradScaler, autocast
+
 from attacks.fgsm import fgsm_attack
 from attacks.pgd import pgd_attack
+from models.model_utils import get_device, save_checkpoint
+from training.train_baseline import evaluate_accuracy
+
 
 def train_adversarial(
     model: torch.nn.Module,
@@ -20,7 +23,7 @@ def train_adversarial(
     eps_pixel: float,
     pgd_steps: int = 10,
     pgd_alpha_pixel: float = 2 / 255,
-    mix_clean: float = 0.5
+    mix_clean: float = 0.5,
 ) -> None:
     """
     Adversarial training: generate adversarial examples on-the-fly and train on a mix.
@@ -51,11 +54,13 @@ def train_adversarial(
             elif method_l == "pgd":
                 with torch.enable_grad():
                     x_adv = pgd_attack(
-                        model, x, y,
+                        model,
+                        x,
+                        y,
                         eps_pixel=eps_pixel,
                         alpha_pixel=pgd_alpha_pixel,
                         steps=pgd_steps,
-                        random_start=True
+                        random_start=True,
                     )
             else:
                 raise ValueError("method must be 'fgsm' or 'pgd'")
@@ -93,13 +98,19 @@ def train_adversarial(
 
         val_acc = evaluate_accuracy(model, val_loader, device)
         avg_loss = running_loss / max(len(train_loader), 1)
-        print(f"[Defense-{method.upper()}] Epoch {epoch}/{epochs} | loss={avg_loss:.4f} | val_acc={val_acc:.4f}")
+        print(
+            f"[Defense-{method.upper()}] Epoch {epoch}/{epochs} | loss={avg_loss:.4f} | val_acc={val_acc:.4f}"
+        )
 
         if val_acc > best_val_acc:
             best_val_acc = val_acc
             save_checkpoint(
-                save_path, model, optimizer, epoch, best_val_acc,
-                extra={"adv_method": method, "train_eps_pixel": eps_pixel}
+                save_path,
+                model,
+                optimizer,
+                epoch,
+                best_val_acc,
+                extra={"adv_method": method, "train_eps_pixel": eps_pixel},
             )
 
     print(f"[Defense-{method.upper()}] Best val acc: {best_val_acc:.4f}")

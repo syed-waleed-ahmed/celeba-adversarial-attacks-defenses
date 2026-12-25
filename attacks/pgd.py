@@ -1,7 +1,10 @@
 from __future__ import annotations
+
 import torch
 import torch.nn.functional as F
+
 from attacks.attack_utils import clamp_normalized, eps_pixel_to_norm
+
 
 def pgd_attack(
     model: torch.nn.Module,
@@ -10,7 +13,7 @@ def pgd_attack(
     eps_pixel: float,
     alpha_pixel: float,
     steps: int,
-    random_start: bool = True
+    random_start: bool = True,
 ) -> torch.Tensor:
     """
     L-infinity PGD in normalized space (x is already normalized).

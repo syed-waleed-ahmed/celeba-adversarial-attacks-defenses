@@ -1,10 +1,13 @@
 from __future__ import annotations
+
 import os
-from config import DataConfig, TrainConfig, Paths
+
+from config import DataConfig, Paths, TrainConfig
 from data.data_loader import CelebAConfig, make_loaders
+from models.model_utils import ensure_dir, get_device, load_checkpoint, set_seed
 from models.resnet_classifier import ResNetAttributeClassifier
-from models.model_utils import set_seed, get_device, ensure_dir, load_checkpoint
-from training.train_baseline import train_baseline, evaluate_accuracy
+from training.train_baseline import evaluate_accuracy, train_baseline
+
 
 def main():
     paths = Paths()
@@ -25,7 +28,9 @@ def main():
 
     model = ResNetAttributeClassifier(pretrained=True)
 
-    ckpt_path = os.path.join(paths.checkpoints_dir, f"baseline_resnet18_{data_cfg.attribute.lower()}_best.pt")
+    ckpt_path = os.path.join(
+        paths.checkpoints_dir, f"baseline_resnet18_{data_cfg.attribute.lower()}_best.pt"
+    )
     train_baseline(
         model=model,
         train_loader=train_loader,
@@ -44,6 +49,7 @@ def main():
     test_acc = evaluate_accuracy(model, test_loader, device)
     print(f"[Baseline] Clean test accuracy: {test_acc:.4f}")
     print(f"[Baseline] Checkpoint: {ckpt_path}")
+
 
 if __name__ == "__main__":
     main()

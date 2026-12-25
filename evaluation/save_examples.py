@@ -1,11 +1,15 @@
 from __future__ import annotations
+
 import os
+
 import torch
 from torchvision.utils import save_image
-from models.model_utils import ensure_dir
+
+from attacks.attack_utils import to_device_stats
 from attacks.fgsm import fgsm_attack
 from attacks.pgd import pgd_attack
-from attacks.attack_utils import to_device_stats
+from models.model_utils import ensure_dir
+
 
 def denormalize(x_norm: torch.Tensor) -> torch.Tensor:
     """
@@ -19,6 +23,7 @@ def denormalize(x_norm: torch.Tensor) -> torch.Tensor:
     x = x_norm * std + mean
     return torch.clamp(x, 0.0, 1.0)
 
+
 def _scale_for_visibility(delta: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:
     """
     Scale a delta image to [0,1] for visualization.
@@ -27,6 +32,7 @@ def _scale_for_visibility(delta: torch.Tensor, eps: float = 1e-8) -> torch.Tenso
     # Normalize per-batch (global max) to preserve relative patterns
     m = delta.max().clamp(min=eps)
     return torch.clamp(delta / m, 0.0, 1.0)
+
 
 def save_adversarial_examples(
     model: torch.nn.Module,
@@ -38,7 +44,7 @@ def save_adversarial_examples(
     pgd_steps: int = 10,
     pgd_alpha_pixel: float = 2 / 255,
     n_save: int = 16,
-    nrow: int = 4
+    nrow: int = 4,
 ) -> None:
     """
     Saves clean, adversarial, and delta images for a few batches.
@@ -71,7 +77,7 @@ def save_adversarial_examples(
                     eps_pixel=eps_pixel,
                     alpha_pixel=pgd_alpha_pixel,
                     steps=pgd_steps,
-                    random_start=True
+                    random_start=True,
                 )
         else:
             raise ValueError("method must be 'fgsm' or 'pgd'")
@@ -86,26 +92,22 @@ def save_adversarial_examples(
 
         # Save a grid
         save_image(
-            x_vis[:n_save],
-            os.path.join(out_dir, f"clean_eps{eps_pixel:.6f}.png"),
-            nrow=nrow
+            x_vis[:n_save], os.path.join(out_dir, f"clean_eps{eps_pixel:.6f}.png"), nrow=nrow
         )
         save_image(
-            adv_vis[:n_save],
-            os.path.join(out_dir, f"{method_l}_eps{eps_pixel:.6f}.png"),
-            nrow=nrow
+            adv_vis[:n_save], os.path.join(out_dir, f"{method_l}_eps{eps_pixel:.6f}.png"), nrow=nrow
         )
         # Raw delta
         save_image(
             delta_raw[:n_save],
             os.path.join(out_dir, f"delta_{method_l}_raw_eps{eps_pixel:.6f}.png"),
-            nrow=nrow
+            nrow=nrow,
         )
         # Scaled delta
         save_image(
             delta_scaled[:n_save],
             os.path.join(out_dir, f"delta_{method_l}_scaled_eps{eps_pixel:.6f}.png"),
-            nrow=nrow
+            nrow=nrow,
         )
 
         batches += 1
