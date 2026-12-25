@@ -1,52 +1,29 @@
-from __future__ import annotations
-
-import json
-import os
+"""Plots the baseline against the defended model, from the metrics files of both."""
 
 from config import DataConfig, Paths
+from evaluation.metrics import load_metrics
 from evaluation.visualization import plot_acc_vs_eps
-from models.model_utils import ensure_dir
 
 
-def load_json(path: str) -> dict:
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
-
-
-def main():
+def main() -> None:
     paths = Paths()
-    ensure_dir(paths.figures_dir)
+    attribute = DataConfig().attribute
 
-    data_cfg = DataConfig()
+    baseline = load_metrics(paths.metrics("baseline_attack", attribute))
+    defended = load_metrics(paths.metrics("defended_fgsm", attribute))
 
-    baseline_metrics = os.path.join(
-        paths.metrics_dir, f"baseline_attack_{data_cfg.attribute.lower()}.json"
-    )
-    defended_metrics = os.path.join(
-        paths.metrics_dir, f"defended_fgsm_{data_cfg.attribute.lower()}.json"
-    )
-
-    b = load_json(baseline_metrics)
-    d = load_json(defended_metrics)
-
-    # Curves are stored with string keys by json; convert to float
-    def to_float_keys(curve: dict) -> dict:
-        return {float(k): float(v) for k, v in curve.items()}
-
-    curves = {
-        "Baseline-FGSM": to_float_keys(b["fgsm"]),
-        "Defended-FGSM": to_float_keys(d["fgsm"]),
-        "Baseline-PGD": to_float_keys(b["pgd"]),
-        "Defended-PGD": to_float_keys(d["pgd"]),
-    }
-
-    save_path = os.path.join(
-        paths.figures_dir, f"compare_baseline_vs_defense_{data_cfg.attribute.lower()}.png"
-    )
+    plot_path = paths.figure("compare_baseline_vs_defense", attribute)
     plot_acc_vs_eps(
-        curves, title=f"Baseline vs Defense ({data_cfg.attribute})", save_path=save_path
+        {
+            "Baseline-FGSM": baseline["fgsm"],
+            "Defended-FGSM": defended["fgsm"],
+            "Baseline-PGD": baseline["pgd"],
+            "Defended-PGD": defended["pgd"],
+        },
+        title=f"Baseline vs Defense ({attribute})",
+        save_path=plot_path,
     )
-    print(f"[Compare] Saved: {save_path}")
+    print(f"[Compare] Saved: {plot_path}")
 
 
 if __name__ == "__main__":

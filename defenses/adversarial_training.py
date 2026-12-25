@@ -1,13 +1,15 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import torch
 import torch.nn as nn
 from torch.amp import GradScaler, autocast
 
 from attacks.attack import attack_batch
 from config import AttackConfig, AttackMethod
+from evaluation.evaluate_model import evaluate_accuracy
 from models.model_utils import get_device, save_checkpoint
-from training.train_baseline import evaluate_accuracy
 
 
 def train_adversarial(
@@ -18,7 +20,7 @@ def train_adversarial(
     lr: float,
     weight_decay: float,
     amp: bool,
-    save_path: str,
+    save_path: Path,
     method: AttackMethod,
     eps_pixel: float,
     attack_cfg: AttackConfig,
@@ -67,7 +69,7 @@ def train_adversarial(
 
             running_loss += loss.item()
 
-        val_acc = evaluate_accuracy(model, val_loader, device)
+        val_acc = evaluate_accuracy(model, val_loader)
         avg_loss = running_loss / max(len(train_loader), 1)
         print(
             f"[Defense-{method.upper()}] Epoch {epoch}/{epochs} | loss={avg_loss:.4f} | val_acc={val_acc:.4f}"

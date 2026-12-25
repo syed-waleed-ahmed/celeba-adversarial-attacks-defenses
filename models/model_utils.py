@@ -1,6 +1,5 @@
-from __future__ import annotations
+"""Device, random seed and checkpoints of a model."""
 
-import os
 import random
 from pathlib import Path
 from typing import Any
@@ -13,7 +12,11 @@ def get_device() -> torch.device:
     return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
-def set_seed(seed: int = 42) -> None:
+def set_seed(seed: int) -> None:
+    """Seed every random generator, and let cuDNN pick the fastest algorithms.
+
+    The second makes training faster, but two runs on a GPU can differ slightly.
+    """
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -21,32 +24,27 @@ def set_seed(seed: int = 42) -> None:
     torch.backends.cudnn.benchmark = True
 
 
-def ensure_dir(path: str) -> None:
-    os.makedirs(path, exist_ok=True)
-
-
 def save_checkpoint(
-    path: str,
+    path: Path,
     model: torch.nn.Module,
     optimizer: torch.optim.Optimizer,
     epoch: int,
     best_val_acc: float,
     extra: dict[str, Any] | None = None,
 ) -> None:
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    ckpt = {
+    checkpoint = {
         "model_state": model.state_dict(),
         "optimizer_state": optimizer.state_dict(),
         "epoch": epoch,
         "best_val_acc": best_val_acc,
+        **(extra or {}),
     }
-    if extra:
-        ckpt.update(extra)
-    torch.save(ckpt, path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    torch.save(checkpoint, path)
 
 
-def load_checkpoint(path: str, model: torch.nn.Module, device: torch.device) -> dict[str, Any]:
+def load_checkpoint(path: Path, model: torch.nn.Module, device: torch.device) -> None:
+    """Load the weights that `save_checkpoint` wrote into `model`."""
     # weights_only: a checkpoint is tensors and plain values; never unpickle arbitrary objects.
-    ckpt = torch.load(path, map_location=device, weights_only=True)
-    model.load_state_dict(ckpt["model_state"])
-    return ckpt
+    checkpoint = torch.load(path, map_location=device, weights_only=True)
+    model.load_state_dict(checkpoint["model_state"])

@@ -1,10 +1,15 @@
 """Runs the attack that the settings name."""
 
+from collections.abc import Callable
+
 import torch
 
 from attacks.fgsm import fgsm_attack
 from attacks.pgd import pgd_attack
 from config import AttackConfig, AttackMethod
+
+BatchAttack = Callable[[torch.nn.Module, torch.Tensor, torch.Tensor], torch.Tensor]
+"""Takes a model, normalized images and their labels, and returns the attacked images."""
 
 
 def attack_batch(

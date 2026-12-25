@@ -1,24 +1,13 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import torch
 import torch.nn as nn
 from torch.amp import GradScaler, autocast
 
+from evaluation.evaluate_model import evaluate_accuracy
 from models.model_utils import get_device, save_checkpoint
-
-
-@torch.no_grad()
-def evaluate_accuracy(model: torch.nn.Module, loader, device: torch.device) -> float:
-    model.eval()
-    correct, total = 0, 0
-    for x, y in loader:
-        x = x.to(device, non_blocking=True)
-        y = y.to(device, non_blocking=True)
-        logits = model(x)
-        preds = logits.argmax(dim=1)
-        correct += (preds == y).sum().item()
-        total += y.numel()
-    return correct / max(total, 1)
 
 
 def train_baseline(
@@ -29,7 +18,7 @@ def train_baseline(
     lr: float,
     weight_decay: float,
     amp: bool,
-    save_path: str,
+    save_path: Path,
 ) -> None:
     device = get_device()
     model.to(device)
@@ -65,7 +54,7 @@ def train_baseline(
             total += y.numel()
 
         train_acc = correct / max(total, 1)
-        val_acc = evaluate_accuracy(model, val_loader, device)
+        val_acc = evaluate_accuracy(model, val_loader)
         avg_loss = running_loss / max(len(train_loader), 1)
 
         print(

@@ -1,29 +1,24 @@
-from __future__ import annotations
-
-import os
+"""Trains the baseline model on clean images and measures its accuracy on the test split."""
 
 from config import DataConfig, Paths, TrainConfig
 from data.data_loader import make_loaders
-from models.model_utils import ensure_dir, get_device, load_checkpoint, set_seed
+from evaluation.evaluate_model import evaluate_accuracy
+from models.model_utils import get_device, load_checkpoint, set_seed
 from models.resnet_classifier import ResNetAttributeClassifier
-from training.train_baseline import evaluate_accuracy, train_baseline
+from training.train_baseline import train_baseline
 
 
-def main():
+def main() -> None:
     paths = Paths()
-    ensure_dir(paths.checkpoints_dir)
-
     data_cfg = DataConfig()
     train_cfg = TrainConfig()
     set_seed(train_cfg.seed)
 
     train_loader, val_loader, test_loader = make_loaders(data_cfg)
+    device = get_device()
+    model = ResNetAttributeClassifier(pretrained=True).to(device)
 
-    model = ResNetAttributeClassifier(pretrained=True)
-
-    ckpt_path = os.path.join(
-        paths.checkpoints_dir, f"baseline_resnet18_{data_cfg.attribute.lower()}_best.pt"
-    )
+    checkpoint_path = paths.checkpoint("baseline", data_cfg.attribute)
     train_baseline(
         model=model,
         train_loader=train_loader,
@@ -32,16 +27,13 @@ def main():
         lr=train_cfg.lr,
         weight_decay=train_cfg.weight_decay,
         amp=train_cfg.amp,
-        save_path=ckpt_path,
+        save_path=checkpoint_path,
     )
 
-    # Evaluate clean test with best ckpt
-    device = get_device()
-    load_checkpoint(ckpt_path, model, device)
-    model.to(device)
-    test_acc = evaluate_accuracy(model, test_loader, device)
+    load_checkpoint(checkpoint_path, model, device)
+    test_acc = evaluate_accuracy(model, test_loader)
     print(f"[Baseline] Clean test accuracy: {test_acc:.4f}")
-    print(f"[Baseline] Checkpoint: {ckpt_path}")
+    print(f"[Baseline] Checkpoint: {checkpoint_path}")
 
 
 if __name__ == "__main__":
